@@ -652,6 +652,10 @@ body.interfacing-access-body {
   flex-flow: row wrap;
   margin-inline: -12px;
 }
+/* The main footer can be the last track in the three-column shell. */
+[data-interfacing-shell-mode="three-column"] .interfacing-footer-panel--main.ant-row {
+  margin-inline: 0;
+}
 .interfacing-footer-panel--main > .ant-col {
   min-width: 0;
   padding-inline: 12px;
