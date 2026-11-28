@@ -1255,7 +1255,20 @@ turbo-frame#access-signin-frame {
 .interfacing-card-action { background: #111827; color: #fff; white-space: nowrap; }
 
 @media (max-width: 960px) {
-  [data-interfacing-shell-mode] .interfacing-shell-grid { grid-template-columns: 1fr; }
+  /* Reset desktop slot placement as well as track sizes on narrow screens. */
+  [data-interfacing-shell][data-interfacing-shell-mode] .interfacing-shell-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-interfacing-shell][data-interfacing-shell-mode] .interfacing-shell-grid > [data-interfacing-shell-slot] {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  [data-interfacing-shell] .interfacing-footer-panel--main.ant-row {
+    margin-inline: 0;
+  }
+  [data-interfacing-shell] .interfacing-provider-fallback-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  }
   .interfacing-shell-panel { max-height: none; }
   .interfacing-commerce-hero-grid { grid-template-columns: 1fr; }
   .interfacing-topbar-right { justify-self: start; }
@@ -2360,4 +2373,12 @@ turbo-frame#access-signin-frame {
   .interfacing-u-project-layout-2,
   .interfacing-u-project-layout-15,
   .interfacing-u-project-layout-14 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  [data-interfacing-shell] .interfacing-footer-panel--main > .ant-col-8 {
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding-inline: 0;
+  }
 }
