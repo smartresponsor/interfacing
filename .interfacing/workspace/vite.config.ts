@@ -8,6 +8,9 @@ const publicProviderOutDir = resolve(repositoryRoot, 'public/provider');
 
 export default defineConfig({
   root: workspaceRoot,
+  // Bundle assets are installed below the Symfony bundle public prefix.
+  // Relative URLs must survive both standalone and Host deployments.
+  base: './',
   publicDir: false,
   plugins: [react()],
   build: {
