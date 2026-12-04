@@ -3,7 +3,6 @@
 {% set shellFooterLinkLimit = shellFooterLinkLimit|default(50) %}
 {% set shellSlotMap = shellSlotMap|default(shell.slotMap|default({})) %}
 {% set shellLocations = shellLocations|default(locations|default(shell.locations|default({}))) %}
-{% set footerAttributes = footerAttributes|default('') %}
 {% set shellFooterTopItems = shellLocations['shell.footer.top']|default(shellLocations['footer.top']|default([])) %}
 {% set shellFooterLeftItems = shellLocations['shell.footer.left']|default([]) %}
 {% set shellFooterContextItems = shellLocations['shell.footer.context']|default([]) %}
@@ -60,7 +59,7 @@
   {% endfor %}
 {% endif %}
 
-<footer class="interfacing-footer" data-interfacing-shell-slot="footer" data-interfacing-shell-location="shell.footer" data-interfacing-shell-contract="four-column-grid" {{ footerAttributes|raw }}>
+<footer class="interfacing-footer" data-interfacing-shell-slot="footer" data-interfacing-shell-location="shell.footer" data-interfacing-shell-contract="four-column-grid">
   {% include '@Interfacing/shell/partial/location_bucket.html.twig' with {
     location: 'shell.footer.top',
     items: shellFooterTopItems,

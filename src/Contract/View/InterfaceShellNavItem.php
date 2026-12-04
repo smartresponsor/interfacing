@@ -23,10 +23,19 @@ final class InterfaceShellNavItem implements InterfaceShellNavItemInterface
             throw new \InvalidArgumentException('InterfaceShellNavItem id must be non-empty.');
         }
         $this->group = '' !== trim($this->group) ? trim($this->group) : 'tool';
-        $this->url = trim($this->url);
-        if ('' === $this->url) {
-            throw new \InvalidArgumentException('InterfaceShellNavItem url must be non-empty.');
+        $url = $this->url;
+        if (1 === preg_match('/[\x00-\x1F\x7F]/', $url) || str_contains($url, '\\')) {
+            throw new \InvalidArgumentException('Shell URL contains control characters or a backslash.');
         }
+        $url = trim($url);
+        if ('' === $url || str_starts_with($url, '//')) {
+            throw new \InvalidArgumentException('Shell URL must be non-empty and must not be protocol-relative.');
+        }
+        $scheme = parse_url($url, PHP_URL_SCHEME);
+        if (false === $scheme || (null !== $scheme && !in_array(strtolower($scheme), ['http', 'https', 'mailto', 'tel'], true))) {
+            throw new \InvalidArgumentException('Shell URL uses an unsupported scheme or malformed URL.');
+        }
+        $this->url = $url;
         $this->order = max(-100000, min(100000, $this->order));
     }
 
