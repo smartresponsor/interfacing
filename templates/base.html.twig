@@ -38,7 +38,7 @@
 {% set pageEntity = pageBodyData.data|default(pageRows|first|default({})) %}
 {% set pageBrandTitle = crudOperation == 'page' and crudResourcePath == 'vendor' ? pageEntity.displayName|default(pageEntity.title|default(pageEntity.brandName|default(pageEntity.brand_name|default('Vendor')))) : null %}
 {% set pageBrandSubtitle = null %}
-{% set pageBrandHref = pageBrandTitle ? '/vendor/page' : '/interfacing' %}
+{% set pageBrandHref = pageBrandTitle ? '/vendor/page' : '/' %}
 {% set quickMenuProfileLabel = shell.quickMenuProfileLabel|default(app.user ? (app.user.displayName|default(app.user.userIdentifier|default('Account'))) : 'Account') %}
 {% set quickMenuAvatarUrl = shell.quickMenuAvatarUrl|default(pageEntity.avatarPath|default(pageEntity.publicProfile.avatar.url|default(''))) %}
 {% set interfaceStyleProviderKey = interfacePayload.style_provider|default(shell.style_provider|default('ant_design')) %}
