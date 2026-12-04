@@ -2,7 +2,7 @@
 <header class="interfacing-shell-top" data-interfacing-shell-slot="top" data-interfacing-provider-region="top">
   <div class="interfacing-shell-grid">
     <aside class="interfacing-shell-panel interfacing-shell-panel--primary" data-interfacing-shell-slot="top-primary" data-interfacing-provider-region="brand" title="Header left">
-      <a href="{{ pageBrandHref|default('/interfacing') }}" class="interfacing-shell-brand{{ pageBrandTitle|default(null) ? ' interfacing-shell-brand--entity-page' : '' }}">
+      <a href="{{ pageBrandHref|default('/') }}" class="interfacing-shell-brand{{ pageBrandTitle|default(null) ? ' interfacing-shell-brand--entity-page' : '' }}">
         {% if pageBrandTitle|default(null) %}
           <span class="interfacing-shell-brand__title" data-interfacing-provider-part="brand-name">{{ pageBrandTitle }}</span>
         {% else %}
