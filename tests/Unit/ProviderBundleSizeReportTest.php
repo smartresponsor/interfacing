@@ -99,11 +99,37 @@ final class ProviderBundleSizeReportTest extends TestCase
         $inside = 'D:\\repo\\public\\provider\\chunks\\app.js';
         $sibling = 'D:\\repo\\public\\provider-evil\\chunks\\app.js';
 
-        self::assertTrue(ProviderBundleSizeReport::resolvedPathStaysInside($root, $inside));
-        self::assertTrue(ProviderBundleSizeReport::resolvedPathStaysInside('D:/repo/public/provider', $inside));
-        self::assertFalse(ProviderBundleSizeReport::resolvedPathStaysInside($root, $sibling));
-        self::assertTrue(ProviderBundleSizeReport::resolvedPathStaysInside($root, 'D:\\Repo\\Public\\Provider\\chunks\\app.js', true));
-        self::assertFalse(ProviderBundleSizeReport::resolvedPathStaysInside($root, 'D:\\Repo\\Public\\Provider\\chunks\\app.js', false));
+        self::assertTrue(ProviderBundleSizeReport::resolvedPathStaysInside($root, $inside, null, true));
+        self::assertTrue(ProviderBundleSizeReport::resolvedPathStaysInside('D:/repo/public/provider', $inside, null, true));
+        self::assertFalse(ProviderBundleSizeReport::resolvedPathStaysInside($root, $sibling, null, true));
+        self::assertTrue(ProviderBundleSizeReport::resolvedPathStaysInside($root, 'D:\\Repo\\Public\\Provider\\chunks\\app.js', true, true));
+        self::assertFalse(ProviderBundleSizeReport::resolvedPathStaysInside($root, 'D:\\Repo\\Public\\Provider\\chunks\\app.js', false, true));
+    }
+
+    public function testPosixBackslashSiblingSymlinkStaysOutside(): void
+    {
+        if ('\\' === DIRECTORY_SEPARATOR) {
+            self::markTestSkipped('POSIX literal backslash filenames are not available on Windows.');
+        }
+
+        $root = sys_get_temp_dir().'/provider-bundle-size-'.bin2hex(random_bytes(8));
+        $this->fixtureRoot = $root;
+        $output = $root.'/provider';
+        if (!mkdir($output, 0777, true)) {
+            self::fail('unable to create fixture directory');
+        }
+        $outside = $root.'/provider\\outside.js';
+        if (false === @file_put_contents($outside, 'abc')) {
+            self::markTestSkipped('literal backslash filenames are not available');
+        }
+        $this->linkOrSkip($outside, $output.'/escape.js');
+        $this->writeManifest($output, [
+            'src/app.ts' => ['file' => 'escape.js'],
+        ]);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('manifest path escapes provider output: escape.js');
+        ProviderBundleSizeReport::fromDirectory($output);
     }
 
     public function testMissingManifestFileIsAnError(): void
@@ -136,7 +162,7 @@ final class ProviderBundleSizeReportTest extends TestCase
         $directory = $this->fixture();
         $outside = $this->fixtureRoot.'/secret.js';
         file_put_contents($outside, 'secret');
-        self::assertTrue(symlink($outside, $directory.'/chunks/escape.js'));
+        $this->linkOrSkip($outside, $directory.'/chunks/escape.js');
         $this->writeManifest($directory, [
             'src/app.ts' => ['file' => 'chunks/escape.js'],
         ]);
@@ -152,7 +178,7 @@ final class ProviderBundleSizeReportTest extends TestCase
         $outside = $this->fixtureRoot.'/evil-manifest.json';
         file_put_contents($outside, '{"src/app.ts":{"file":"app.js"}}');
         file_put_contents($directory.'/app.js', 'abc');
-        self::assertTrue(symlink($outside, $directory.'/manifest.json'));
+        $this->linkOrSkip($outside, $directory.'/manifest.json');
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('manifest path escapes provider output: manifest.json');
@@ -188,7 +214,14 @@ final class ProviderBundleSizeReportTest extends TestCase
         $directory = $this->fixture();
         $path = $directory.'/chunks/app.js';
         file_put_contents($path, 'abc');
+        if (\function_exists('posix_geteuid') && 0 === posix_geteuid()) {
+            self::markTestSkipped('root can read a mode 000 file');
+        }
         chmod($path, 0000);
+        clearstatcache(true, $path);
+        if (is_readable($path)) {
+            self::markTestSkipped('mode 000 file remains readable');
+        }
         $this->writeManifest($directory, [
             'src/app.ts' => ['file' => 'chunks/app.js'],
         ]);
@@ -196,6 +229,13 @@ final class ProviderBundleSizeReportTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('unable to read manifest file: chunks/app.js');
         ProviderBundleSizeReport::fromDirectory($directory);
+    }
+
+    private function linkOrSkip(string $target, string $link): void
+    {
+        if (!@symlink($target, $link)) {
+            self::markTestSkipped('symlink() is not available');
+        }
     }
 
     private function fixture(): string

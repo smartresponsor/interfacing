@@ -12,9 +12,10 @@ namespace App\Interfacing;
  * not a served or transferred size. This report does not rebuild, delete,
  * or compare against a budget.
  *
- * Distinct JS/CSS totals use one canonical path per resolved file. Path
- * containment compares realpath results after separator normalization, and
- * on Windows the comparison is case-insensitive.
+ * Distinct JS/CSS totals use one canonical path per resolved file. Manifest
+ * input may use backslash separators. Canonical realpath containment uses
+ * the native separator: on POSIX a backslash is a literal name character.
+ * On Windows the comparison normalizes separators and ignores case.
  */
 
 final class ProviderBundleSizeReport
@@ -108,14 +109,18 @@ final class ProviderBundleSizeReport
     /**
      * True when a resolved path stays inside a resolved directory.
      *
-     * Both paths are compared with forward slashes. Case folding applies on
-     * Windows, or when $caseInsensitive is passed explicitly.
+     * Native realpath separators are left unchanged. On POSIX a backslash is
+     * a literal name character. $normalizeSeparators is the synthetic Windows
+     * mode: it rewrites backslashes before the prefix check. Case folding
+     * applies on Windows, or when $caseInsensitive is passed explicitly.
      */
-    public static function resolvedPathStaysInside(string $root, string $target, ?bool $caseInsensitive = null): bool
+    public static function resolvedPathStaysInside(string $root, string $target, ?bool $caseInsensitive = null, ?bool $normalizeSeparators = null): bool
     {
         $caseInsensitive ??= 'Windows' === PHP_OS_FAMILY;
-        $rootNorm = rtrim(str_replace('\\', '/', $root), '/');
-        $targetNorm = str_replace('\\', '/', $target);
+        $normalizeSeparators ??= 'Windows' === PHP_OS_FAMILY;
+        $rootNorm = self::containmentForm($root, $normalizeSeparators);
+        $targetNorm = self::containmentForm($target, $normalizeSeparators);
+        $rootNorm = rtrim($rootNorm, '/');
         if ('' === $rootNorm || '' === $targetNorm) {
             return false;
         }
@@ -204,18 +209,28 @@ final class ProviderBundleSizeReport
         return implode('/', $parts);
     }
 
+    private static function containmentForm(string $path, bool $normalizeSeparators): string
+    {
+        if ($normalizeSeparators) {
+            return str_replace('\\', '/', $path);
+        }
+
+        return $path;
+    }
+
     private static function canonicalRelative(string $root, string $real): string
     {
-        $rootNorm = rtrim(str_replace('\\', '/', $root), '/');
-        $realNorm = str_replace('\\', '/', $real);
+        $normalize = 'Windows' === PHP_OS_FAMILY;
+        $rootNorm = rtrim(self::containmentForm($root, $normalize), '/');
+        $realNorm = self::containmentForm($real, $normalize);
         $prefix = $rootNorm.'/';
         $haystack = $realNorm;
         $needle = $prefix;
-        if ('Windows' === PHP_OS_FAMILY) {
+        if ($normalize) {
             $haystack = strtolower($haystack);
             $needle = strtolower($needle);
         }
-        if (!str_starts_with($haystack, $needle)) {
+        if ('' === $rootNorm || !str_starts_with($haystack, $needle)) {
             throw new \RuntimeException('manifest path escapes provider output: '.$real);
         }
 
