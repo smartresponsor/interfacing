@@ -34,4 +34,10 @@ final class InterfaceShellUrlTest extends TestCase
             }
         }
     }
+
+    public function testFooterKeepsTheTrimmedUrl(): void
+    {
+        self::assertSame('/catalog/', (new InterfaceShellFooterLink('Fixture', ' /catalog/ '))->url());
+        self::assertSame('/catalog/', (new InterfaceShellNavItem('fixture', 'Fixture', ' /catalog/ ', 'tool'))->url());
+    }
 }

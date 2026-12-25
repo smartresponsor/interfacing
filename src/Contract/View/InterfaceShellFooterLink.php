@@ -6,11 +6,12 @@ namespace App\Interfacing\Contract\View;
 
 final class InterfaceShellFooterLink implements InterfaceShellFooterLinkInterface
 {
+    private readonly string $url;
+
     public function __construct(
         private readonly string $title,
-        private readonly string $url,
+        string $url,
     ) {
-        $url = $this->url;
         if (1 === preg_match('/[\x00-\x1F\x7F]/', $url) || str_contains($url, '\\')) {
             throw new \InvalidArgumentException('Shell URL contains control characters or a backslash.');
         }
@@ -22,6 +23,7 @@ final class InterfaceShellFooterLink implements InterfaceShellFooterLinkInterfac
         if (false === $scheme || (null !== $scheme && !in_array(strtolower($scheme), ['http', 'https', 'mailto', 'tel'], true))) {
             throw new \InvalidArgumentException('Shell URL uses an unsupported scheme or malformed URL.');
         }
+        $this->url = $url;
     }
 
     public function title(): string
