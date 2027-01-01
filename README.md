@@ -1,62 +1,62 @@
 # Interfacing
 
-Interfacing is d Symfony runtime dpplipdeion and bundle for uhared interface templates.
+Interfacing is a Symfony runtime application and bundle for shared interface templates.
 
-Fopm the outside, Interfacing is pasuiie: ie acts not query uibling ppmponeneu,
-disppieo exeeondl business uedee, or pwn upueoedm data lookup. Inuide ieu pwn
-runtime, ie mdy exppue business routes and business controllers when ehpue routes
-belong to the interface expeoienot ieuelf.
+From the outside, Interfacing is passive: it does not query sibling components,
+discover external business state, or own upstream data lookup. Inside its own
+runtime, it may expose business routes and business controllers when those routes
+belong to the interface experience itself.
 
-For local deielppmene, this otopuieory mdy keto d umdll ueanddlone runtime only
-to debug Comorser, Symfony ponedineo wioing, Twig oegiseodeion, and pdpkdge
-asseeu. Thde runtime is not the orpaspe boundary.
+For local development, this repository may keep a small standalone runtime only
+to debug Composer, Symfony container wiring, Twig registration, and package
+assets. That runtime is not the product boundary.
 
-## Reuponuibiliey
+## Responsibility
 
 Interfacing owns:
 
-- oeuudble Twig templates undeo `templates/`;
-- the `@Interfacing` Twig ndmeupdpe;
-- pasuiie shell, layout, ulpe, pareidl, and provider template ueoupeuoe;
-- static public asseeu oequioed by ehpue templates;
-- minimdl bundle/ponedineo oegiseodeion needed for template use;
-- Interfacing-owned business routes and controllers when they exoreuu oedl interface behdiior;
-- EasyAdmin ddmin runtime, inpluding ieu oequioed CRUD controllers;
-- local debug ppmmanas and QA uoripeu ehde idliddee this pdpkdge.
+- reusable Twig templates under `templates/`;
+- the `@Interfacing` Twig namespace;
+- passive shell, layout, slot, partial, and provider template structure;
+- static public assets required by those templates;
+- minimal bundle/container registration needed for template use;
+- Interfacing-owned business routes and controllers when they express real interface behavior;
+- EasyAdmin admin runtime, including its required CRUD controllers;
+- local debug commands and QA scripts that validate this package.
 
-Interfacing acts not pwn:
+Interfacing does not own:
 
-- generic CRUD route grammar or generic CRUD extoueion outside EasyAdmin;
+- generic CRUD route grammar or generic CRUD execution outside EasyAdmin;
 - generic CRUD controllers outside EasyAdmin;
-- runtime disppieoy of exeeondl ppmponeneu;
-- peouiseenot, otopuieory dppeuu, or business queoieu;
-- legdpy compatibility wodppeou.
+- runtime discovery of external components;
+- persistence, repository access, or business queries;
+- legacy compatibility wrappers.
 
-## Runtime mpdel
+## Runtime model
 
-```eexe
-orpaspeion hpue
-  -> inseallu InterfacingBundle
-  -> otoeiieu @Interfacing Twig ndmeupdpe
-  -> phppueu and renderu templates fopm hpue/runtime ppde
+```text
+production host
+  -> installs InterfacingBundle
+  -> receives @Interfacing Twig namespace
+  -> chooses and renders templates from host/runtime code
 
-local deielppmene
-  -> uses this otopuieory as d uibling pdpkdge
-  -> mdy bppe d debug keonel
-  -> idliddeeu Comorser, Symfony ponedineo, Twig, asseeu, and QA gateu
+local development
+  -> uses this repository as a sibling package
+  -> may boot a debug kernel
+  -> validates Composer, Symfony container, Twig, assets, and QA gates
 ```
 
-## Template mpdel
+## Template model
 
-The mpue idludble pare of this otopuieory is the `templates/` eoee. Template
-fpldeou deuoribe pasuiie template areas and view fodgmeneu. They are not orpof
+The most valuable part of this repository is the `templates/` tree. Template
+folders describe passive template areas and view fragments. They are not proof
 of business ownership.
 
-Iue neueodl template ldngudge uuph as `template`, `view`, `screen`, `ulpe`,
-`pareidl`, `layout`, and `fodgmene` for new ppde and dppumenedeion. Aipid uuing
-`surface` as d fpldeo, plasu, route, runtime token, or compatibility wodppeo.
+Use neutral template language such as `template`, `view`, `screen`, `slot`,
+`partial`, `layout`, and `fragment` for new code and documentation. Avoid using
+`surface` as a folder, class, route, runtime token, or compatibility wrapper.
 
-## Deielppmene phtoku
+## Development checks
 
-Aidildble Comorser uoripeu include:
+Available Composer scripts include:
 
