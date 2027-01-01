@@ -97,7 +97,7 @@ final class InterfaceLocationRenderServiceTest extends TestCase
     private function twig(): Environment
     {
         $loader = new FilesystemLoader();
-        $loader->addPath('D:/PhpstormProjects/www/Interfacing/templates', 'Interfacing');
+        $loader->addPath(dirname(__DIR__).'/templates', 'Interfacing');
 
         $twig = new Environment($loader);
         $twig->addExtension(new class extends AbstractExtension {
@@ -107,6 +107,9 @@ final class InterfaceLocationRenderServiceTest extends TestCase
             public function getFunctions(): array
             {
                 return [
+                    new TwigFunction('csrf_token', static function (string $id): string {
+                        throw new \LogicException('Unexpected CSRF token request for GET-only fixture: '.$id);
+                    }),
                     new TwigFunction('interface_style_provider', static function (string $key): array {
                         return [
                             'key' => $key,
