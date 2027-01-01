@@ -81,11 +81,10 @@ function assertSourceContract() {
   }
 
   for (const assetPath of [
-    'provider/canonical-providers.interfacing-interface-ui.css',
+    'provider/assets/canonical-providers.css',
     'provider/provider-registry.js',
     'provider/canonical-providers.js',
     'provider/providers/antd-pro.js',
-    'provider/providers/primereact.js',
     'provider/runtime.js'
   ]) {
     requireIncludes(providerAssets, assetPath, 'Twig provider asset contract');
@@ -125,7 +124,7 @@ function assertSourceContract() {
 function assertPublicContract() {
   const requiredPublicFiles = [
     'public/provider/manifest.json',
-    'public/provider/canonical-providers.interfacing-interface-ui.css',
+    'public/provider/assets/canonical-providers.css',
     'public/provider/provider-registry.js',
     'public/provider/canonical-providers.js',
     'public/provider/providers/antd-pro.js',
@@ -152,6 +151,16 @@ function assertPublicContract() {
   } catch (error) {
     errors.push(`Provider manifest is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
     return;
+  }
+
+  const canonicalEntry = manifest['src/provider/canonical-providers.ts'];
+  const primeEntry = 'src/provider/providers/primereact.tsx';
+  if (!canonicalEntry?.imports?.includes(primeEntry)) {
+    errors.push('Canonical providers must import the PrimeReact entrypoint.');
+  }
+  const stylesheetEntry = manifest['src/provider/styles/canonical-providers.interfacing-interface-ui.css'];
+  if (stylesheetEntry?.file !== 'assets/canonical-providers.css') {
+    errors.push('Canonical provider stylesheet must match the Twig bundle asset path.');
   }
 
   const emittedFiles = Object.values(manifest)
